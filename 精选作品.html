@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>精选作品 | 赵雨涵 视觉传达交互设计作品集</title>
+    <!-- 引入 Google Fonts：Noto Serif SC -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <!-- 网站图标 -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎨</text></svg>">
+    <style>
+        /* ========== 全局基础重置 ========== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* ========== 页面主体样式 ========== */
+        body {
+            background-image: url("img/5.jpg");
+            background-repeat: no-repeat;
+            background-size: cover;
+            background-attachment: fixed;
+            background-position: center;
+            font-family: "Noto Serif SC", "PingFang SC", "Microsoft YaHei", "黑体", serif;
+            color: #333;
+            line-height: 1.8;
+            min-height: 100vh;
+            padding: 50px 20px 90px;
+            position: relative;
+        }
+
+        /* 背景图半透明遮罩，提升可读性 */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.45);
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* ========== 滚动进度条 ========== */
+        .scroll-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 0%;
+            height: 3px;
+            background: linear-gradient(90deg, #667eea, #764ba2, #3498db);
+            z-index: 9999;
+            transition: width 0.1s linear;
+            border-radius: 0 2px 2px 0;
+            box-shadow: 0 0 8px rgba(102, 126, 234, 0.5);
+        }
+
+        /* ========== 页面加载遮罩 ========== */
+        .page-loader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            z-index: 10000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.6s ease, visibility 0.6s ease;
+        }
+
+        /* 加载遮罩隐藏状态 */
+        .page-loader.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        /* 加载动画旋转圆环 */
+        .loader-spinner {
+            width: 48px;
+            height: 48px;
+            border: 4px solid rgba(102, 126, 234, 0.15);
+            border-top-color: #667eea;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* ========== 内容容器 ========== */
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* ========== 页面大标题 ========== */
+        .page-title {
+            text-align: center;
+            font-size: 38px;
+            font-weight: 900;
+            color: #2c3e50;
+            margin-bottom: 50px;
+            padding-bottom: 18px;
+            border-bottom: 3px solid transparent;
+            background:
+                linear-gradient(white, white) padding-box,
+                linear-gradient(135deg, #667eea, #764ba2) border-box;
+            border-radius: 0 0 3px 3px;
+            letter-spacing: 3px;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+
+        /* 标题滚动触发后显示 */
+        .page-title.revealed {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* ========== 作品网格容器 ========== */
+        .works-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 45px;
+            margin-bottom: 70px;
+        }
+
+        /* ========== 作品卡片盒子 ========== */
+        .work-card {
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 32px;
+            box-shadow:
+                0 8px 30px rgba(0, 0, 0, 0.08),
+                0 0 0 1px rgba(255, 255, 255, 0.8) inset;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            opacity: 0;
+            transform: translateY(40px);
+            position: relative;
+            perspective: 1000px;
+        }
+
+        /* 卡片滚动触发后显示 */
+        .work-card.revealed {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* 第二张卡片动画延迟 */
+        .work-card:nth-child(2) {
+            transition-delay: 0.15s;
+        }
+
+        /* ========== 卡片悬浮3D效果 ========== */
+        .work-card:hover {
+            transform: translateY(-8px) rotateX(1deg) rotateY(-1deg);
+            box-shadow:
+                0 20px 60px rgba(0, 0, 0, 0.15),
+                0 0 0 1px rgba(102, 126, 234, 0.2) inset;
+        }
+
+        /* ========== 作品编号（右上角小圆形） ========== */
+        .work-number {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: #fff;
+            font-size: 14px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.35);
+            z-index: 2;
+            letter-spacing: 0.5px;
+        }
+
+        /* ========== 作品标题 ========== */
+        .work-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 8px;
+            padding-left: 16px;
+            border-left: 5px solid #3498db;
+            letter-spacing: 0.5px;
+            line-height: 1.4;
+        }
+
+        /* ========== 作品标签（胶囊样式） ========== */
+        .work-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 18px;
+            padding-left: 21px;
+        }
+
+        /* 单个作品标签 */
+        .work-tag {
+            display: inline-block;
+            padding: 4px 14px;
+            border-radius: 50px;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+            background: rgba(102, 126, 234, 0.1);
+            color: #667eea;
+            border: 1px solid rgba(102, 126, 234, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        /* 标签悬浮效果 */
+        .work-tag:hover {
+            background: rgba(102, 126, 234, 0.18);
+            transform: translateY(-1px);
+        }
+
+        /* ========== 作品描述文本 ========== */
+        .work-desc {
+            font-size: 15px;
+            color: #555;
+            margin-bottom: 24px;
+            text-align: justify;
+            line-height: 1.95;
+        }
+
+        /* ========== 作品图片容器（用于悬浮遮罩） ========== */
+        .work-img-wrapper {
+            position: relative;
+            overflow: hidden;
+            border-radius: 12px;
+            cursor: pointer;
+        }
+
+        /* 作品图片 */
+        .work-img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 12px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+            transition: transform 0.4s ease, box-shadow 0.4s ease;
+            display: block;
+        }
+
+        /* 图片悬浮放大效果 */
+        .work-img-wrapper:hover .work-img {
+            transform: scale(1.04);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.16);
+        }
+
+        /* ========== 图片悬浮遮罩层 ========== */
+        .img-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.5) 100%);
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            pointer-events: none;
+        }
+
+        /* 悬浮时显示遮罩 */
+        .work-img-wrapper:hover .img-overlay {
+            opacity: 1;
+        }
+
+        /* 放大镜图标（纯CSS绘制） */
+        .zoom-icon {
+            width: 52px;
+            height: 52px;
+            border: 3px solid rgba(255, 255, 255, 0.9);
+            border-radius: 50%;
+            position: relative;
+            margin-bottom: 10px;
+            transition: transform 0.3s ease;
+        }
+
+        /* 放大镜手柄 */
+        .zoom-icon::after {
+            content: "";
+            position: absolute;
+            bottom: -10px;
+            right: -10px;
+            width: 3px;
+            height: 18px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 2px;
+            transform: rotate(-45deg);
+            transform-origin: top center;
+        }
+
+        /* 放大镜内十字线（水平） */
+        .zoom-icon::before {
+            content: "";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 20px;
+            height: 2px;
+            background: rgba(255, 255, 255, 0.9);
+            transform: translate(-50%, -50%);
+        }
+
+        /* 遮罩提示文字 */
+        .overlay-text {
+            color: #fff;
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        /* ========== 灯箱（Lightbox） ========== */
+        .lightbox {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.88);
+            z-index: 10001;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.4s ease, visibility 0.4s ease;
+            cursor: pointer;
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+        }
+
+        /* 灯箱激活状态 */
+        .lightbox.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* 灯箱中的图片 */
+        .lightbox img {
+            max-width: 90vw;
+            max-height: 85vh;
+            border-radius: 12px;
+            box-shadow: 0 20px 80px rgba(0, 0, 0, 0.5);
+            transform: scale(0.85);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            cursor: default;
+        }
+
+        /* 灯箱图片淡入放大效果 */
+        .lightbox.active img {
+            transform: scale(1);
+        }
+
+        /* 灯箱关闭按钮 */
+        .lightbox-close {
+            position: absolute;
+            top: 24px;
+            right: 28px;
+            width: 44px;
+            height: 44px;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        /* 关闭按钮悬浮效果 */
+        .lightbox-close:hover {
+            background: rgba(255, 255, 255, 0.25);
+            border-color: rgba(255, 255, 255, 0.8);
+            transform: rotate(90deg);
+        }
+
+        /* 关闭按钮叉号（纯CSS绘制） */
+        .lightbox-close::before,
+        .lightbox-close::after {
+            content: "";
+            position: absolute;
+            width: 20px;
+            height: 2px;
+            background: #fff;
+            border-radius: 1px;
+        }
+
+        .lightbox-close::before {
+            transform: rotate(45deg);
+        }
+
+        .lightbox-close::after {
+            transform: rotate(-45deg);
+        }
+
+        /* ========== 页脚样式 ========== */
+        .site-footer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            text-align: center;
+            font-size: 13px;
+            color: #555;
+            padding: 14px 20px;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-top: 1px solid rgba(255, 255, 255, 0.5);
+            z-index: 10;
+            letter-spacing: 0.5px;
+        }
+
+        /* ========== 移动端适配 ========== */
+        @media (max-width: 768px) {
+            .works-grid {
+                grid-template-columns: 1fr;
+                gap: 30px;
+            }
+
+            body {
+                padding: 30px 16px 80px;
+                background-attachment: scroll;
+            }
+
+            .page-title {
+                font-size: 28px;
+                margin-bottom: 35px;
+            }
+
+            .work-card {
+                padding: 24px;
+                border-radius: 16px;
+            }
+
+            .work-title {
+                font-size: 19px;
+                padding-left: 12px;
+                border-left-width: 4px;
+            }
+
+            .work-desc {
+                font-size: 14px;
+            }
+
+            .work-number {
+                width: 34px;
+                height: 34px;
+                font-size: 12px;
+                top: 16px;
+                right: 16px;
+            }
+
+            .work-tags {
+                padding-left: 17px;
+            }
+
+            .work-tag {
+                font-size: 11px;
+                padding: 3px 12px;
+            }
+
+            /* 移动端也显示悬浮遮罩（触屏设备） */
+            .img-overlay {
+                opacity: 1;
+                background: linear-gradient(180deg, rgba(0, 0, 0, 0) 40%, rgba(0, 0, 0, 0.45) 100%);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .page-title {
+                font-size: 24px;
+                letter-spacing: 2px;
+            }
+
+            .work-card {
+                padding: 20px;
+            }
+
+            .work-title {
+                font-size: 17px;
+            }
+
+            .work-img {
+                border-radius: 10px;
+            }
+
+            .work-img-wrapper {
+                border-radius: 10px;
+            }
+
+            .img-overlay {
+                border-radius: 10px;
+            }
+
+            .work-number {
+                width: 30px;
+                height: 30px;
+                font-size: 11px;
+                top: 14px;
+                right: 14px;
+            }
+
+            .lightbox img {
+                max-width: 95vw;
+                max-height: 80vh;
+                border-radius: 8px;
+            }
+
+            .lightbox-close {
+                width: 38px;
+                height: 38px;
+                top: 16px;
+                right: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 滚动进度条 -->
+    <div class="scroll-progress" id="scrollProgress"></div>
+
+    <!-- 页面加载遮罩 -->
+    <div class="page-loader" id="pageLoader">
+        <div class="loader-spinner"></div>
+    </div>
+
+    <!-- 灯箱容器 -->
+    <div class="lightbox" id="lightbox">
+        <!-- 关闭按钮 -->
+        <div class="lightbox-close" id="lightboxClose"></div>
+        <!-- 灯箱图片 -->
+        <img src="" alt="作品大图预览" id="lightboxImg">
+    </div>
+
+    <div class="container">
+        <!-- 页面大标题 -->
+        <h1 class="page-title reveal">精选作品</h1>
+
+        <!-- 作品卡片网格容器 -->
+        <div class="works-grid">
+            <!-- 作品1 卡片盒子 -->
+            <div class="work-card reveal">
+                <!-- 作品编号 -->
+                <div class="work-number">01</div>
+                <h4 class="work-title">《移动端生活服务APP交互设计》</h4>
+                <!-- 作品标签 -->
+                <div class="work-tags">
+                    <span class="work-tag">移动端</span>
+                    <span class="work-tag">APP设计</span>
+                    <span class="work-tag">交互设计</span>
+                </div>
+                <p class="work-desc">
+                    本次设计聚焦生活化服务类移动端界面，以人性化用户体验为核心，搭建完整产品交互框架。合理规划页面信息层级，规范导航逻辑、按钮交互、页面跳转与手势操作流程。整体视觉风格简约清新，色彩搭配舒适协调，图标设计简洁直观，兼顾美观性与实用性。深度贴合用户使用习惯，优化操作路径，降低使用学习成本，完整呈现从原型搭建到视觉落地、交互闭环的全流程设计思路。
+                </p>
+                <!-- 图片容器（含悬浮遮罩） -->
+                <div class="work-img-wrapper" data-img="./img/1.jpg">
+                    <img class="work-img" src="./img/1.jpg" alt="移动端生活服务APP交互设计" loading="lazy">
+                    <!-- 悬浮遮罩层 -->
+                    <div class="img-overlay">
+                        <div class="zoom-icon"></div>
+                        <span class="overlay-text">点击查看大图</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 作品2 卡片盒子 -->
+            <div class="work-card reveal">
+                <!-- 作品编号 -->
+                <div class="work-number">02</div>
+                <h4 class="work-title">《潮流文创类小程序交互设计》</h4>
+                <!-- 作品标签 -->
+                <div class="work-tags">
+                    <span class="work-tag">小程序</span>
+                    <span class="work-tag">文创设计</span>
+                    <span class="work-tag">UI设计</span>
+                </div>
+                <p class="work-desc">
+                    作品针对文创潮流主题打造小程序交互体系，结合年轻化审美打造专属视觉与交互效果。设计包含首页展示、分类浏览、详情查看、下单操作等核心功能模块，完善弹窗反馈、加载动效、切换转场等细节交互。注重氛围营造，动静结合丰富使用体验，梳理清晰流畅的交互动线。立足于交互设计专业理念，平衡视觉创意与功能落地，突出个性化设计思维与扎实的交互实操能力。
+                </p>
+                <!-- 图片容器（含悬浮遮罩） -->
+                <div class="work-img-wrapper" data-img="./img/2.jpg">
+                    <img class="work-img" src="./img/2.jpg" alt="潮流文创类小程序交互设计" loading="lazy">
+                    <!-- 悬浮遮罩层 -->
+                    <div class="img-overlay">
+                        <div class="zoom-icon"></div>
+                        <span class="overlay-text">点击查看大图</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 页脚 -->
+    <footer class="site-footer">
+        &copy; 2026 赵雨涵 · 视觉传达交互设计 | 山东文化艺术职业学院 · 作品集个人简介 | 保持创造，持续迭代
+    </footer>
+
+    <script>
+        /* ========== 页面加载动画：0.6秒后淡出遮罩 ========== */
+        window.addEventListener('load', function() {
+            setTimeout(function() {
+                document.getElementById('pageLoader').classList.add('hidden');
+            }, 600);
+        });
+
+        /* ========== 滚动进度条 ========== */
+        var progressBar = document.getElementById('scrollProgress');
+        window.addEventListener('scroll', function() {
+            /* 计算当前滚动百分比 */
+            var scrollTop = document.documentElement.scrollTop || document.body.scrollTop;
+            var scrollHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            var progress = scrollHeight > 0 ? (scrollTop / scrollHeight) * 100 : 0;
+            progressBar.style.width = progress + '%';
+        });
+
+        /* ========== 滚动触发动画（Intersection Observer） ========== */
+        var revealElements = document.querySelectorAll('.reveal');
+        var revealObserver = new IntersectionObserver(function(entries) {
+            entries.forEach(function(entry) {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('revealed');
+                }
+            });
+        }, {
+            threshold: 0.1,
+            rootMargin: '0px 0px -30px 0px'
+        });
+
+        revealElements.forEach(function(el) {
+            revealObserver.observe(el);
+        });
+
+        /* ========== 灯箱（Lightbox）功能 ========== */
+        var lightbox = document.getElementById('lightbox');
+        var lightboxImg = document.getElementById('lightboxImg');
+        var lightboxClose = document.getElementById('lightboxClose');
+        var imgWrappers = document.querySelectorAll('.work-img-wrapper');
+
+        /* 点击图片容器打开灯箱 */
+        imgWrappers.forEach(function(wrapper) {
+            wrapper.addEventListener('click', function() {
+                var imgSrc = this.getAttribute('data-img');
+                lightboxImg.src = imgSrc;
+                lightbox.classList.add('active');
+                /* 阻止页面滚动 */
+                document.body.style.overflow = 'hidden';
+            });
+        });
+
+        /* 关闭灯箱的通用函数 */
+        function closeLightbox() {
+            lightbox.classList.remove('active');
+            /* 恢复页面滚动 */
+            document.body.style.overflow = '';
+            /* 延迟清空图片源，避免关闭时看到图片 */
+            setTimeout(function() {
+                if (!lightbox.classList.contains('active')) {
+                    lightboxImg.src = '';
+                }
+            }, 400);
+        }
+
+        /* 点击关闭按钮关闭灯箱 */
+        lightboxClose.addEventListener('click', function(e) {
+            e.stopPropagation();
+            closeLightbox();
+        });
+
+        /* 点击灯箱背景（非图片区域）关闭灯箱 */
+        lightbox.addEventListener('click', function(e) {
+            if (e.target === lightbox) {
+                closeLightbox();
+            }
+        });
+
+        /* 按ESC键关闭灯箱 */
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape' && lightbox.classList.contains('active')) {
+                closeLightbox();
+            }
+        });
+
+        /* ========== 卡片3D悬浮效果（跟随鼠标） ========== */
+        var cards = document.querySelectorAll('.work-card');
+        cards.forEach(function(card) {
+            card.addEventListener('mousemove', function(e) {
+                var rect = this.getBoundingClientRect();
+                /* 计算鼠标在卡片上的相对位置（-0.5 到 0.5） */
+                var x = (e.clientX - rect.left) / rect.width - 0.5;
+                var y = (e.clientY - rect.top) / rect.height - 0.5;
+                /* 根据鼠标位置设置轻微的3D旋转 */
+                var rotateY = x * 4;   /* 水平方向最大旋转4度 */
+                var rotateX = -y * 4;  /* 垂直方向最大旋转4度 */
+                this.style.transform = 'translateY(-8px) rotateX(' + rotateX + 'deg) rotateY(' + rotateY + 'deg)';
+            });
+
+            /* 鼠标离开卡片时恢复原始状态 */
+            card.addEventListener('mouseleave', function() {
+                this.style.transform = '';
+            });
+        });
+    </script>
+</body>
+</html>

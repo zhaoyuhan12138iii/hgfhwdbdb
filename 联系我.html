@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>联系我 | 赵雨涵 视觉传达交互设计作品集</title>
+    <!-- 引入 Google Fonts Noto Serif SC -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- 网站图标 -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎨</text></svg>">
+    <style>
+        /* ==================== 全局基础重置 ==================== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* ==================== 页面加载遮罩动画 ==================== */
+        .page-loader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.6s ease, visibility 0.6s ease;
+        }
+
+        /* 遮罩淡出隐藏状态 */
+        .page-loader.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        /* 加载遮罩中的旋转动画圆环 */
+        .loader-spinner {
+            width: 48px;
+            height: 48px;
+            border: 4px solid rgba(255, 255, 255, 0.25);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: loaderSpin 0.8s linear infinite;
+        }
+
+        @keyframes loaderSpin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* ==================== 滚动进度条 ==================== */
+        .scroll-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 0%;
+            height: 4px;
+            background: linear-gradient(90deg, #667eea, #764ba2, #f093fb);
+            z-index: 1000;
+            transition: width 0.1s linear;
+            border-radius: 0 2px 2px 0;
+            box-shadow: 0 0 10px rgba(102, 126, 234, 0.5);
+        }
+
+        /* ==================== 页面背景 ==================== */
+        body {
+            font-family: "Noto Serif SC", "PingFang SC", "Microsoft YaHei", serif;
+            background-image: url("img/4.jpg");
+            background-size: cover;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            background-position: center;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            color: #333;
+            line-height: 1.8;
+            padding-bottom: 80px;
+        }
+
+        /* 半透明遮罩层，覆盖整个页面背景 */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.52);
+            z-index: 0;
+        }
+
+        /* ==================== 装饰性几何元素 ==================== */
+        /* 右上角装饰圆形 */
+        .deco-circle {
+            position: fixed;
+            top: -80px;
+            right: -80px;
+            width: 220px;
+            height: 220px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.15), rgba(118, 75, 162, 0.1));
+            border: 3px solid rgba(102, 126, 234, 0.12);
+            z-index: 0;
+            pointer-events: none;
+            animation: decoFloat 8s ease-in-out infinite;
+        }
+
+        /* 左下角装饰三角形 */
+        .deco-triangle {
+            position: fixed;
+            bottom: 60px;
+            left: -50px;
+            width: 0;
+            height: 0;
+            border-left: 60px solid transparent;
+            border-right: 60px solid transparent;
+            border-bottom: 104px solid rgba(118, 75, 162, 0.1);
+            z-index: 0;
+            pointer-events: none;
+            animation: decoFloat 10s ease-in-out 2s infinite;
+        }
+
+        /* 右下角装饰小圆点群 */
+        .deco-dots {
+            position: fixed;
+            bottom: 120px;
+            right: 30px;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .deco-dots::before,
+        .deco-dots::after {
+            content: '';
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(102, 126, 234, 0.12);
+        }
+
+        .deco-dots::before {
+            width: 16px;
+            height: 16px;
+            top: 0;
+            left: 0;
+        }
+
+        .deco-dots::after {
+            width: 10px;
+            height: 10px;
+            top: 28px;
+            left: 20px;
+        }
+
+        /* 装饰元素浮动动画 */
+        @keyframes decoFloat {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-15px) rotate(5deg); }
+        }
+
+        /* ==================== 主容器 ==================== */
+        .container {
+            max-width: 750px;
+            width: 90%;
+            margin: 60px auto;
+            background-color: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            padding: 50px 45px;
+            border-radius: 24px;
+            box-shadow:
+                0 15px 50px rgba(0, 0, 0, 0.12),
+                0 0 0 1px rgba(255, 255, 255, 0.6) inset;
+            position: relative;
+            z-index: 1;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+
+        /* 加载完成后容器淡入 */
+        .container.loaded {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* ==================== 页面标题样式 ==================== */
+        h1 {
+            text-align: center;
+            font-size: 42px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 12px;
+            letter-spacing: 2px;
+        }
+
+        /* 副标题说明文字 */
+        .subtitle {
+            text-align: center;
+            font-size: 16px;
+            color: #666;
+            margin-bottom: 38px;
+            letter-spacing: 0.5px;
+        }
+
+        /* ==================== 表单整体布局 ==================== */
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 28px;
+        }
+
+        /* ==================== 浮动标签表单组 ==================== */
+        .form-group {
+            position: relative;
+        }
+
+        /* 浮动标签样式 */
+        .form-group label {
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 15px;
+            font-weight: 400;
+            color: #a0aec0;
+            pointer-events: none;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 2;
+            background: transparent;
+            padding: 0 4px;
+        }
+
+        /* 文本域的标签定位调整 */
+        .form-group.textarea-group label {
+            top: 22px;
+            transform: translateY(0);
+        }
+
+        /* 聚焦或有内容时标签上浮 */
+        .form-group input:focus ~ label,
+        .form-group input:not(:placeholder-shown) ~ label,
+        .form-group textarea:focus ~ label,
+        .form-group textarea:not(:placeholder-shown) ~ label {
+            top: -10px;
+            left: 16px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #667eea;
+            background: rgba(255, 255, 255, 0.95);
+            transform: translateY(0);
+            letter-spacing: 0.5px;
+        }
+
+        /* 文本域标签上浮 */
+        .form-group.textarea-group input:focus ~ label,
+        .form-group.textarea-group input:not(:placeholder-shown) ~ label,
+        .form-group.textarea-group textarea:focus ~ label,
+        .form-group.textarea-group textarea:not(:placeholder-shown) ~ label {
+            top: -10px;
+            transform: translateY(0);
+        }
+
+        /* ==================== 输入框样式 ==================== */
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 18px 20px;
+            font-size: 15px;
+            font-family: "Noto Serif SC", "PingFang SC", "Microsoft YaHei", serif;
+            border: 2px solid #e2e8f0;
+            border-radius: 14px;
+            background-color: rgba(255, 255, 255, 0.8);
+            color: #333;
+            transition: all 0.3s ease;
+            outline: none;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* 输入框聚焦效果 */
+        .form-group input:focus,
+        .form-group textarea:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+            background-color: #fff;
+        }
+
+        /* 输入框占位符透明（配合浮动标签使用） */
+        .form-group input::placeholder,
+        .form-group textarea::placeholder {
+            color: transparent;
+        }
+
+        /* 文本域特殊样式 */
+        .form-group textarea {
+            min-height: 150px;
+            resize: vertical;
+        }
+
+        /* ==================== 输入框底部填充动画 ==================== */
+        .form-group .input-wrapper {
+            position: relative;
+            overflow: hidden;
+            border-radius: 14px;
+        }
+
+        /* 底部填充线条伪元素 */
+        .form-group .input-wrapper::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            transform: translateX(-50%) scaleX(0);
+            transform-origin: center;
+            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            border-radius: 0 0 14px 14px;
+            z-index: 3;
+        }
+
+        /* 聚焦时底部线条展开 */
+        .form-group .input-wrapper:focus-within::after {
+            transform: translateX(-50%) scaleX(1);
+        }
+
+        /* ==================== 表单字段入场动画 ==================== */
+        .reveal {
+            opacity: 0;
+            transform: translateY(25px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+
+        /* 进入视口后的可见状态 */
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* 依次延迟入场 */
+        .reveal:nth-child(1) { transition-delay: 0.1s; }
+        .reveal:nth-child(2) { transition-delay: 0.2s; }
+        .reveal:nth-child(3) { transition-delay: 0.3s; }
+        .reveal:nth-child(4) { transition-delay: 0.4s; }
+
+        /* ==================== 发送按钮 ==================== */
+        .btn-submit {
+            padding: 16px 36px;
+            font-size: 16px;
+            font-weight: 600;
+            font-family: "Noto Serif SC", "PingFang SC", "Microsoft YaHei", serif;
+            color: #fff;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            letter-spacing: 1px;
+            margin-top: 8px;
+            box-shadow: 0 4px 20px rgba(102, 126, 234, 0.35);
+            position: relative;
+            overflow: hidden;
+            min-width: 160px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        /* 按钮悬浮效果 */
+        .btn-submit:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.45);
+        }
+
+        /* 按钮点击效果 */
+        .btn-submit:active {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.35);
+        }
+
+        /* 按钮加载状态 - 禁用交互 */
+        .btn-submit.loading {
+            pointer-events: none;
+            opacity: 0.85;
+        }
+
+        /* 按钮成功状态 */
+        .btn-submit.success {
+            background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+            box-shadow: 0 4px 20px rgba(72, 187, 120, 0.35);
+            pointer-events: none;
+        }
+
+        /* 按钮内旋转加载图标 */
+        .btn-spinner {
+            display: none;
+            width: 18px;
+            height: 18px;
+            border: 2.5px solid rgba(255, 255, 255, 0.3);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: loaderSpin 0.7s linear infinite;
+        }
+
+        .btn-submit.loading .btn-spinner {
+            display: block;
+        }
+
+        /* ==================== 联系信息区域 ==================== */
+        .contact {
+            margin-top: 45px;
+            padding-top: 35px;
+            border-top: 2px solid #e8eef5;
+        }
+
+        .contact h2 {
+            font-size: 20px;
+            color: #4a5568;
+            margin-bottom: 22px;
+            text-align: center;
+            font-weight: 700;
+        }
+
+        /* 联系信息卡片网格布局 */
+        .contact-cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+
+        /* 单个联系信息卡片 */
+        .contact-card {
+            background: rgba(255, 255, 255, 0.85);
+            border: 1.5px solid #e8eef5;
+            border-radius: 16px;
+            padding: 22px 16px;
+            text-align: center;
+            transition: all 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            cursor: default;
+        }
+
+        /* 卡片悬浮上浮效果 */
+        .contact-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 12px 30px rgba(102, 126, 234, 0.15);
+            border-color: rgba(102, 126, 234, 0.3);
+        }
+
+        /* 卡片图标 */
+        .contact-card .card-icon {
+            font-size: 28px;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        /* 卡片标签 */
+        .contact-card .card-label {
+            font-size: 12px;
+            color: #a0aec0;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+
+        /* 卡片内容文字 */
+        .contact-card .card-value {
+            font-size: 13px;
+            color: #4a5568;
+            line-height: 1.5;
+            word-break: break-all;
+        }
+
+        /* ==================== 固定底部通栏页脚 ==================== */
+        .site-footer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            text-align: center;
+            font-size: 13px;
+            color: #555;
+            padding: 14px 20px;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-top: 1px solid rgba(226, 232, 240, 0.6);
+            z-index: 10;
+            letter-spacing: 0.5px;
+        }
+
+        /* ==================== 媒体查询：平板及以下设备适配 ==================== */
+        @media (max-width: 768px) {
+            .container {
+                width: 92%;
+                padding: 35px 25px;
+                margin: 40px auto 80px auto;
+                border-radius: 18px;
+            }
+
+            h1 {
+                font-size: 32px;
+            }
+
+            .subtitle {
+                font-size: 14px;
+                margin-bottom: 28px;
+            }
+
+            .form-group input,
+            .form-group textarea {
+                padding: 16px 18px;
+                font-size: 14px;
+                border-radius: 12px;
+            }
+
+            .form-group textarea {
+                min-height: 120px;
+            }
+
+            .btn-submit {
+                padding: 14px 28px;
+                font-size: 15px;
+            }
+
+            /* 联系卡片在平板上改为两列 */
+            .contact-cards {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .contact h2 {
+                font-size: 18px;
+            }
+
+            /* 装饰元素在小屏上缩小 */
+            .deco-circle {
+                width: 150px;
+                height: 150px;
+                top: -50px;
+                right: -50px;
+            }
+
+            .deco-triangle {
+                border-left-width: 40px;
+                border-right-width: 40px;
+                border-bottom-width: 70px;
+                left: -30px;
+            }
+        }
+
+        /* ==================== 媒体查询：小屏手机适配 ==================== */
+        @media (max-width: 480px) {
+            .container {
+                width: 95%;
+                padding: 28px 18px;
+                margin: 20px auto 75px auto;
+                border-radius: 14px;
+            }
+
+            h1 {
+                font-size: 26px;
+            }
+
+            /* 联系卡片在手机上改为单列 */
+            .contact-cards {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+
+            .contact-card {
+                padding: 18px 14px;
+            }
+
+            /* 隐藏装饰元素避免遮挡 */
+            .deco-circle,
+            .deco-triangle,
+            .deco-dots {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 页面加载遮罩 -->
+    <div class="page-loader" id="pageLoader">
+        <div class="loader-spinner"></div>
+    </div>
+
+    <!-- 滚动进度条 -->
+    <div class="scroll-progress" id="scrollProgress"></div>
+
+    <!-- 装饰性几何元素 -->
+    <div class="deco-circle"></div>
+    <div class="deco-triangle"></div>
+    <div class="deco-dots"></div>
+
+    <!-- 主内容容器 -->
+    <div class="container" id="mainContainer">
+        <!-- 页面标题 -->
+        <h1>联系我</h1>
+        <p class="subtitle">如果您对我的作品感兴趣，欢迎通过以下方式与我联系。</p>
+
+        <!-- 联系表单 -->
+        <form name="lianxiwo" id="contactForm">
+            <!-- 姓名字段 -->
+            <div class="form-group reveal">
+                <div class="input-wrapper">
+                    <input type="text" id="username" name="name" placeholder="姓名" autocomplete="name" />
+                    <label for="username">姓名</label>
+                </div>
+            </div>
+
+            <!-- 邮箱字段 -->
+            <div class="form-group reveal">
+                <div class="input-wrapper">
+                    <input type="email" id="email" name="email" placeholder="邮箱" autocomplete="email" />
+                    <label for="email">邮箱</label>
+                </div>
+            </div>
+
+            <!-- 留言内容字段 -->
+            <div class="form-group textarea-group reveal">
+                <div class="input-wrapper">
+                    <textarea id="message" name="message" placeholder="留言内容"></textarea>
+                    <label for="message">留言内容</label>
+                </div>
+            </div>
+
+            <!-- 发送按钮 -->
+            <div class="reveal">
+                <button type="submit" class="btn-submit" id="submitBtn">
+                    <span class="btn-spinner"></span>
+                    <span class="btn-text">发送信息</span>
+                </button>
+            </div>
+        </form>
+
+        <!-- 联系信息 -->
+        <div class="contact">
+            <h2>其他联系方式</h2>
+            <div class="contact-cards">
+                <!-- 邮箱卡片 -->
+                <div class="contact-card">
+                    <span class="card-icon">📧</span>
+                    <div class="card-label">邮箱</div>
+                    <div class="card-value">3426034605@qq.com</div>
+                </div>
+                <!-- 电话卡片 -->
+                <div class="contact-card">
+                    <span class="card-icon">📞</span>
+                    <div class="card-label">电话</div>
+                    <div class="card-value">123-456-789</div>
+                </div>
+                <!-- 地址卡片 -->
+                <div class="contact-card">
+                    <span class="card-icon">📍</span>
+                    <div class="card-label">地址</div>
+                    <div class="card-value">山东省德州市齐河县旅游大道10号山东文化艺术职业学院</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 固定底部通栏页脚 -->
+    <footer class="site-footer">
+        &copy; 2026 赵雨涵 · 视觉传达交互设计 | 山东文化艺术职业学院 · 作品集个人简介 | 保持创造，持续迭代
+    </footer>
+
+    <script>
+        /* ==================== 页面加载动画 ==================== */
+        window.addEventListener('load', function () {
+            /* 0.6秒后淡出加载遮罩 */
+            setTimeout(function () {
+                document.getElementById('pageLoader').classList.add('hidden');
+                /* 显示主容器 */
+                document.getElementById('mainContainer').classList.add('loaded');
+            }, 600);
+
+            /* 延迟触发表单字段入场动画 */
+            setTimeout(function () {
+                var reveals = document.querySelectorAll('.reveal');
+                reveals.forEach(function (el) {
+                    el.classList.add('visible');
+                });
+            }, 800);
+        });
+
+        /* ==================== 滚动进度条 ==================== */
+        window.addEventListener('scroll', function () {
+            var scrollTop = document.documentElement.scrollTop || document.body.scrollTop;
+            var scrollHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            var progress = (scrollTop / scrollHeight) * 100;
+            document.getElementById('scrollProgress').style.width = progress + '%';
+        });
+
+        /* ==================== 发送按钮加载状态 ==================== */
+        document.getElementById('contactForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            var btn = document.getElementById('submitBtn');
+            var btnText = btn.querySelector('.btn-text');
+
+            /* 进入加载状态 */
+            btn.classList.add('loading');
+            btnText.textContent = '发送中...';
+
+            /* 2秒后切换为成功状态 */
+            setTimeout(function () {
+                btn.classList.remove('loading');
+                btn.classList.add('success');
+                btnText.textContent = '发送成功 \u2713';
+
+                /* 再2秒后恢复原状 */
+                setTimeout(function () {
+                    btn.classList.remove('success');
+                    btnText.textContent = '发送信息';
+                }, 2000);
+            }, 2000);
+        });
+    </script>
+</body>
+</html>

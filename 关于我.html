@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>关于我 - 赵雨涵</title>
+    <!-- 引入 Google Fonts：Noto Serif SC -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <!-- 网站图标 -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎨</text></svg>">
+    <style>
+        /* ========== 全局基础重置 ========== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* ========== 页面主体样式 ========== */
+        body {
+            background-image: url("img/背景.jpg");
+            background-repeat: no-repeat;
+            background-size: cover;
+            background-attachment: fixed;
+            font-family: "Noto Serif SC", "Microsoft YaHei", 黑体, serif;
+            padding-bottom: 70px;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* 背景图半透明遮罩，提升可读性 */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.38);
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* ========== 滚动进度条 ========== */
+        .scroll-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 0%;
+            height: 3px;
+            background: linear-gradient(90deg, #667eea, #764ba2, #3498db);
+            z-index: 9999;
+            transition: width 0.1s linear;
+            border-radius: 0 2px 2px 0;
+            box-shadow: 0 0 8px rgba(102, 126, 234, 0.5);
+        }
+
+        /* ========== 页面加载遮罩 ========== */
+        .page-loader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            z-index: 10000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.6s ease, visibility 0.6s ease;
+        }
+
+        /* 加载遮罩隐藏状态 */
+        .page-loader.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        /* 加载动画旋转圆环 */
+        .loader-spinner {
+            width: 48px;
+            height: 48px;
+            border: 4px solid rgba(102, 126, 234, 0.15);
+            border-top-color: #667eea;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* ========== 内容卡片容器 ========== */
+        .tupie {
+            max-width: 900px;
+            margin: 50px auto;
+            padding: 45px;
+            background-color: rgba(255, 255, 255, 0.92);
+            border-radius: 20px;
+            font-size: 16px;
+            line-height: 1.9;
+            box-shadow:
+                0 10px 40px rgba(0, 0, 0, 0.1),
+                0 0 0 1px rgba(255, 255, 255, 0.5) inset;
+            position: relative;
+            z-index: 1;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+
+        /* 滚动触发动画激活状态 */
+        .tupie.revealed {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* ========== 照片和文字并排的 flexbox 布局 ========== */
+        .intro-section {
+            display: flex;
+            align-items: flex-start;
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+
+        /* ========== 照片容器（3D透视） ========== */
+        .tu {
+            flex-shrink: 0;
+            max-width: 320px;
+            width: 100%;
+            perspective: 800px;
+        }
+
+        /* 照片响应式样式 */
+        .tu img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 16px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.18);
+            opacity: 0;
+            transform: translateY(20px);
+            transition: transform 0.15s ease-out, box-shadow 0.4s ease, opacity 0.8s ease;
+            will-change: transform;
+        }
+
+        /* 图片加载后淡入 */
+        .tu img.loaded {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* 图片悬浮时的3D倾斜由JS控制 */
+
+        /* ========== 文字内容区域 ========== */
+        .text-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        /* ========== 标题样式 ========== */
+        .tupie h1 {
+            color: #2c3e50;
+            margin-bottom: 14px;
+            font-size: 34px;
+            font-weight: 900;
+            letter-spacing: 2px;
+            background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* ========== 水平分隔线样式 ========== */
+        .tupie hr {
+            border: none;
+            border-top: 2px solid #e8e8e8;
+            margin: 16px 0;
+            border-radius: 1px;
+        }
+
+        /* ========== 引用样式（自我介绍文字） ========== */
+        .text-content blockquote {
+            position: relative;
+            color: #4a5568;
+            margin-bottom: 22px;
+            font-size: 16px;
+            line-height: 2;
+            text-align: justify;
+            padding: 20px 24px;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.04), rgba(118, 75, 162, 0.04));
+            border-radius: 0 12px 12px 0;
+            font-style: italic;
+        }
+
+        /* 引用左侧品牌色竖线装饰 */
+        .text-content blockquote::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: linear-gradient(180deg, #667eea, #764ba2);
+            border-radius: 4px 0 0 4px;
+            box-shadow: 0 0 12px rgba(102, 126, 234, 0.3);
+        }
+
+        /* ========== 技能标签云 ========== */
+        .skills-section {
+            margin: 40px 0;
+            padding: 30px 0;
+            text-align: center;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+
+        .skills-section.revealed {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* 标签云小标题 */
+        .skills-section h2 {
+            font-size: 22px;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 24px;
+            letter-spacing: 1px;
+        }
+
+        /* 标签云容器 */
+        .tag-cloud {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 14px;
+            padding: 10px 0;
+        }
+
+        /* 单个技能标签 */
+        .skill-tag {
+            display: inline-block;
+            padding: 10px 22px;
+            border-radius: 50px;
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            cursor: default;
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.3s ease;
+            position: relative;
+            user-select: none;
+        }
+
+        /* 标签悬浮放大+发光效果 */
+        .skill-tag:hover {
+            transform: scale(1.12);
+            box-shadow: 0 0 20px rgba(102, 126, 234, 0.4), 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        /* 不同颜色的标签（从品牌色系中取） */
+        .skill-tag:nth-child(1)  { background: rgba(102, 126, 234, 0.12); color: #667eea; }
+        .skill-tag:nth-child(2)  { background: rgba(118, 75, 162, 0.12); color: #764ba2; }
+        .skill-tag:nth-child(3)  { background: rgba(52, 152, 219, 0.12); color: #3498db; }
+        .skill-tag:nth-child(4)  { background: rgba(155, 89, 182, 0.12); color: #9b59b6; }
+        .skill-tag:nth-child(5)  { background: rgba(46, 204, 113, 0.12); color: #2ecc71; }
+        .skill-tag:nth-child(6)  { background: rgba(241, 196, 15, 0.15); color: #d4a017; }
+        .skill-tag:nth-child(7)  { background: rgba(231, 76, 60, 0.12); color: #e74c3c; }
+        .skill-tag:nth-child(8)  { background: rgba(26, 188, 156, 0.12); color: #1abc9c; }
+
+        /* 标签依次淡入动画 */
+        .skill-tag {
+            opacity: 0;
+            transform: translateY(15px) scale(0.9);
+        }
+
+        .skills-section.revealed .skill-tag {
+            animation: tagPop 0.5s ease forwards;
+        }
+
+        /* 每个标签依次延迟出现 */
+        .skills-section.revealed .skill-tag:nth-child(1)  { animation-delay: 0.05s; }
+        .skills-section.revealed .skill-tag:nth-child(2)  { animation-delay: 0.1s; }
+        .skills-section.revealed .skill-tag:nth-child(3)  { animation-delay: 0.15s; }
+        .skills-section.revealed .skill-tag:nth-child(4)  { animation-delay: 0.2s; }
+        .skills-section.revealed .skill-tag:nth-child(5)  { animation-delay: 0.25s; }
+        .skills-section.revealed .skill-tag:nth-child(6)  { animation-delay: 0.3s; }
+        .skills-section.revealed .skill-tag:nth-child(7)  { animation-delay: 0.35s; }
+        .skills-section.revealed .skill-tag:nth-child(8)  { animation-delay: 0.4s; }
+
+        /* 标签弹出动画 */
+        @keyframes tagPop {
+            from {
+                opacity: 0;
+                transform: translateY(15px) scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        /* ========== 时间轴荣誉列表 ========== */
+        .honor-section {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+
+        .honor-section.revealed {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* 时间轴容器 */
+        .timeline {
+            position: relative;
+            padding-left: 36px;
+            margin: 20px 0;
+        }
+
+        /* 时间轴左侧竖线 */
+        .timeline::before {
+            content: "";
+            position: absolute;
+            left: 10px;
+            top: 8px;
+            bottom: 8px;
+            width: 3px;
+            background: linear-gradient(180deg, #667eea, #764ba2, #3498db);
+            border-radius: 3px;
+            box-shadow: 0 0 10px rgba(102, 126, 234, 0.2);
+        }
+
+        /* 单个时间轴项 */
+        .timeline-item {
+            position: relative;
+            padding: 14px 0 14px 28px;
+            color: #4a5568;
+            line-height: 2;
+            font-size: 16px;
+            opacity: 0;
+            transform: translateX(-20px);
+            transition: opacity 0.5s ease, transform 0.5s ease;
+        }
+
+        /* 时间轴项滚动触发后显示 */
+        .timeline-item.revealed {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        /* 每个时间轴项依次延迟 */
+        .timeline-item:nth-child(1) { transition-delay: 0.1s; }
+        .timeline-item:nth-child(2) { transition-delay: 0.2s; }
+        .timeline-item:nth-child(3) { transition-delay: 0.3s; }
+        .timeline-item:nth-child(4) { transition-delay: 0.4s; }
+        .timeline-item:nth-child(5) { transition-delay: 0.5s; }
+
+        /* 时间轴圆形节点 */
+        .timeline-item::before {
+            content: "";
+            position: absolute;
+            left: -31px;
+            top: 22px;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border: 3px solid #fff;
+            box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.3);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            z-index: 1;
+        }
+
+        /* 节点悬浮放大+发光效果 */
+        .timeline-item:hover::before {
+            transform: scale(1.5);
+            box-shadow: 0 0 16px rgba(102, 126, 234, 0.6), 0 0 0 3px rgba(102, 126, 234, 0.2);
+        }
+
+        /* 时间轴项悬浮文字效果 */
+        .timeline-item:hover {
+            color: #2c3e50;
+        }
+
+        /* ========== 页脚：固定底部通栏 ========== */
+        .site-footer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            text-align: center;
+            padding: 14px 20px;
+            color: #555;
+            font-size: 13px;
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-top: 1px solid rgba(255, 255, 255, 0.5);
+            z-index: 100;
+            letter-spacing: 0.5px;
+        }
+
+        /* ========== 小屏幕适配：纵向排列 ========== */
+        @media (max-width: 768px) {
+            .intro-section {
+                flex-direction: column;
+                align-items: center;
+                gap: 24px;
+            }
+
+            .tu {
+                max-width: 100%;
+                width: 100%;
+                display: flex;
+                justify-content: center;
+            }
+
+            .tu img {
+                max-width: 280px;
+            }
+
+            .tupie {
+                margin: 24px 16px;
+                padding: 28px;
+                font-size: 15px;
+            }
+
+            .tupie h1 {
+                font-size: 26px;
+                text-align: center;
+            }
+
+            .text-content blockquote {
+                font-size: 15px;
+                padding: 16px 20px;
+            }
+
+            .skills-section h2 {
+                font-size: 19px;
+            }
+
+            .skill-tag {
+                padding: 8px 18px;
+                font-size: 13px;
+            }
+
+            body {
+                padding-bottom: 70px;
+                background-attachment: scroll;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .tupie {
+                margin: 16px 12px;
+                padding: 22px;
+                border-radius: 16px;
+            }
+
+            .tupie h1 {
+                font-size: 22px;
+            }
+
+            .tu img {
+                max-width: 100%;
+            }
+
+            .text-content blockquote {
+                font-size: 14px;
+                line-height: 1.9;
+                padding: 14px 16px;
+            }
+
+            .skill-tag {
+                padding: 7px 14px;
+                font-size: 12px;
+            }
+
+            .timeline {
+                padding-left: 30px;
+            }
+
+            .timeline-item {
+                font-size: 14px;
+                padding-left: 22px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 滚动进度条 -->
+    <div class="scroll-progress" id="scrollProgress"></div>
+
+    <!-- 页面加载遮罩 -->
+    <div class="page-loader" id="pageLoader">
+        <div class="loader-spinner"></div>
+    </div>
+
+    <!-- 内容卡片 -->
+    <div class="tupie reveal">
+        <!-- 照片和自我介绍并排区域 -->
+        <div class="intro-section">
+            <!-- 照片部分 -->
+            <div class="tu">
+                <img src="./img/3.jpg" alt="个人照片" loading="lazy" id="profileImg">
+            </div>
+
+            <!-- 文字部分 -->
+            <div class="text-content">
+                <h1>自我介绍</h1>
+                <hr>
+                <!-- 引用样式包裹自我介绍 -->
+                <blockquote>
+                    我叫<strong>赵雨涵</strong>，我是视觉传达交互设计专业学生。深耕视觉美学，探索交互逻辑，热爱用色彩、构图与创意传递设计力量。
+                    专注品牌视觉、新媒体视觉、人机交互、动态视觉创作，注重审美质感与实用体验相结合。我性格沉稳耐心，富有想象力与创造力，始终怀揣对设计的热忱，用心感受视觉艺术，致力于打造兼具美感与温度的设计作品。
+                </blockquote>
+            </div>
+        </div>
+
+        <!-- 技能标签云区域 -->
+        <div class="skills-section reveal">
+            <h2>专业技能</h2>
+            <div class="tag-cloud">
+                <span class="skill-tag">品牌设计</span>
+                <span class="skill-tag">UI/UX</span>
+                <span class="skill-tag">交互设计</span>
+                <span class="skill-tag">视觉传达</span>
+                <span class="skill-tag">动态视觉</span>
+                <span class="skill-tag">新媒体</span>
+                <span class="skill-tag">人机交互</span>
+                <span class="skill-tag">创意思维</span>
+            </div>
+        </div>
+
+        <!-- 个人荣誉部分（时间轴样式） -->
+        <div class="honor-section reveal">
+            <h1>个人荣誉</h1>
+            <hr>
+            <div class="timeline">
+                <div class="timeline-item reveal">在校期间学习成绩优异，多次荣获校级三好学生荣誉称号</div>
+                <div class="timeline-item reveal">专业能力突出，获评优秀学生干部、优秀团员</div>
+                <div class="timeline-item reveal">积极参与设计赛事，荣获各类艺术设计竞赛奖项</div>
+                <div class="timeline-item reveal">遵守校纪校规，品行端正，多次获得文明个人表彰</div>
+                <div class="timeline-item reveal">具备扎实专业素养，荣获学业优秀奖、专业奖学金</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 页脚：固定底部通栏 -->
+    <footer class="site-footer">
+        &copy; 2026 赵雨涵 · 视觉传达交互设计 | 山东文化艺术职业学院 · 作品集个人简介 | 保持创造，持续迭代
+    </footer>
+
+    <script>
+        /* ========== 页面加载动画：0.6秒后淡出遮罩 ========== */
+        window.addEventListener('load', function() {
+            setTimeout(function() {
+                document.getElementById('pageLoader').classList.add('hidden');
+            }, 600);
+        });
+
+        /* ========== 滚动进度条 ========== */
+        var progressBar = document.getElementById('scrollProgress');
+        window.addEventListener('scroll', function() {
+            /* 计算当前滚动百分比 */
+            var scrollTop = document.documentElement.scrollTop || document.body.scrollTop;
+            var scrollHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            var progress = scrollHeight > 0 ? (scrollTop / scrollHeight) * 100 : 0;
+            progressBar.style.width = progress + '%';
+        });
+
+        /* ========== 滚动触发动画（Intersection Observer） ========== */
+        var revealElements = document.querySelectorAll('.reveal');
+        var revealObserver = new IntersectionObserver(function(entries) {
+            entries.forEach(function(entry) {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('revealed');
+                }
+            });
+        }, {
+            threshold: 0.15,
+            rootMargin: '0px 0px -40px 0px'
+        });
+
+        revealElements.forEach(function(el) {
+            revealObserver.observe(el);
+        });
+
+        /* ========== 图片3D悬浮效果 ========== */
+        var profileImg = document.getElementById('profileImg');
+
+        /* 图片加载完成后添加淡入效果 */
+        profileImg.addEventListener('load', function() {
+            this.classList.add('loaded');
+        });
+        /* 如果图片已缓存则直接显示 */
+        if (profileImg.complete) {
+            profileImg.classList.add('loaded');
+        }
+
+        /* 鼠标在图片上移动时计算3D倾斜角度 */
+        profileImg.addEventListener('mousemove', function(e) {
+            var rect = this.getBoundingClientRect();
+            /* 计算鼠标在图片上的相对位置（-0.5 到 0.5） */
+            var x = (e.clientX - rect.left) / rect.width - 0.5;
+            var y = (e.clientY - rect.top) / rect.height - 0.5;
+            /* 根据鼠标位置设置旋转角度 */
+            var rotateY = x * 20;  /* 水平方向最大旋转20度 */
+            var rotateX = -y * 20; /* 垂直方向最大旋转20度 */
+            this.style.transform = 'perspective(800px) rotateX(' + rotateX + 'deg) rotateY(' + rotateY + 'deg) scale(1.03)';
+            this.style.boxShadow = '0 16px 40px rgba(0, 0, 0, 0.25)';
+        });
+
+        /* 鼠标离开图片时恢复原始状态 */
+        profileImg.addEventListener('mouseleave', function() {
+            this.style.transform = 'perspective(800px) rotateX(0deg) rotateY(0deg) scale(1)';
+            this.style.boxShadow = '0 8px 25px rgba(0, 0, 0, 0.18)';
+        });
+    </script>
+</body>
+</html>

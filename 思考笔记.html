@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>思考笔记 | 赵雨涵 视觉传达交互设计作品集</title>
+    <!-- 引入 Google Fonts Noto Serif SC -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- 网站图标 -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎨</text></svg>">
+    <style>
+        /* ==================== 全局基础重置 ==================== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* ==================== 页面加载遮罩动画 ==================== */
+        .page-loader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.6s ease, visibility 0.6s ease;
+        }
+
+        /* 遮罩淡出隐藏状态 */
+        .page-loader.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        /* 加载遮罩中的旋转动画圆环 */
+        .loader-spinner {
+            width: 48px;
+            height: 48px;
+            border: 4px solid rgba(255, 255, 255, 0.25);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: loaderSpin 0.8s linear infinite;
+        }
+
+        @keyframes loaderSpin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* ==================== 滚动进度条（页面顶部） ==================== */
+        .scroll-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 0%;
+            height: 4px;
+            background: linear-gradient(90deg, #667eea, #764ba2, #f093fb);
+            z-index: 1000;
+            transition: width 0.1s linear;
+            border-radius: 0 2px 2px 0;
+            box-shadow: 0 0 10px rgba(102, 126, 234, 0.5);
+        }
+
+        /* ==================== 阅读进度条（页面右侧垂直） ==================== */
+        .reading-progress {
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: 4px;
+            height: 0%;
+            background: linear-gradient(180deg, #667eea, #764ba2, #f093fb);
+            z-index: 1000;
+            transition: height 0.15s linear;
+            border-radius: 0 0 2px 2px;
+            box-shadow: 0 0 8px rgba(102, 126, 234, 0.4);
+        }
+
+        /* ==================== 页面背景 ==================== */
+        body {
+            font-family: "Noto Serif SC", "PingFang SC", "Microsoft YaHei", serif;
+            background-image: url("img/5.jpg");
+            background-size: cover;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            background-position: center;
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.8;
+            min-height: 100vh;
+            padding: 40px 20px 90px;
+        }
+
+        /* 半透明遮罩层，覆盖整个页面背景 */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.58);
+            z-index: 0;
+        }
+
+        /* ==================== 内容包裹层 ==================== */
+        .content-wrapper {
+            max-width: 900px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* ==================== 导航链接：回到作品集 ==================== */
+        .nav-back {
+            text-align: center;
+            margin-bottom: 35px;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+
+        .nav-back.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .nav-back a {
+            display: inline-block;
+            padding: 12px 28px;
+            font-size: 14px;
+            font-family: "Noto Serif SC", "PingFang SC", "Microsoft YaHei", serif;
+            color: #667eea;
+            text-decoration: none;
+            border: 2px solid #667eea;
+            border-radius: 30px;
+            transition: all 0.3s ease;
+            letter-spacing: 0.5px;
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(8px);
+        }
+
+        /* 导航链接悬浮效果 */
+        .nav-back a:hover {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            border-color: transparent;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.35);
+        }
+
+        .nav-back a::before {
+            content: '\2190 ';
+        }
+
+        /* ==================== 页面大标题 ==================== */
+        .page-title {
+            text-align: center;
+            font-size: 38px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 16px;
+            padding-bottom: 22px;
+            position: relative;
+            opacity: 0;
+            transform: translateY(25px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+
+        .page-title.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* 标题底部装饰线 */
+        .page-title::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 4px;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            border-radius: 2px;
+        }
+
+        /* ==================== 文章元信息 ==================== */
+        .article-meta {
+            text-align: center;
+            font-size: 14px;
+            color: #a0aec0;
+            margin-bottom: 45px;
+            letter-spacing: 0.5px;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.6s ease 0.2s, transform 0.6s ease 0.2s;
+        }
+
+        .article-meta.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* 元信息分隔符 */
+        .article-meta .meta-separator {
+            margin: 0 10px;
+            color: #cbd5e0;
+        }
+
+        /* ==================== 笔记内容卡片 ==================== */
+        .note-card {
+            background-color: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 20px;
+            padding: 45px 45px 45px 52px;
+            box-shadow:
+                0 10px 40px rgba(102, 126, 234, 0.08),
+                0 0 0 1px rgba(255, 255, 255, 0.6) inset;
+            /* 左侧彩色边框装饰 */
+            border-left: 6px solid;
+            border-image: linear-gradient(180deg, #667eea, #764ba2, #f093fb) 1;
+            /* 卡片悬浮交互 */
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        /* 卡片hover效果 */
+        .note-card:hover {
+            transform: translateY(-8px);
+            box-shadow:
+                0 16px 50px rgba(102, 126, 234, 0.15),
+                0 0 0 1px rgba(255, 255, 255, 0.8) inset;
+        }
+
+        /* ==================== 滚动触发入场动画 ==================== */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.7s ease, transform 0.7s ease;
+        }
+
+        /* 进入视口后的可见状态 */
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* ==================== 段落首字母大写装饰（Drop Cap） ==================== */
+        .note-text.first-para::first-letter {
+            float: left;
+            font-size: 3.6em;
+            line-height: 1;
+            padding-right: 10px;
+            padding-top: 4px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-family: "Noto Serif SC", "PingFang SC", "Microsoft YaHei", serif;
+        }
+
+        /* ==================== 笔记段落文本样式 ==================== */
+        .note-text {
+            font-size: 16px;
+            color: #4a5568;
+            text-align: justify;
+            /* 段落首行缩进 */
+            text-indent: 2em;
+            letter-spacing: 0.5px;
+            /* 行高优化阅读体验 */
+            line-height: 2.1;
+        }
+
+        /* 段落之间的间距 */
+        .note-text + .note-text {
+            margin-top: 22px;
+        }
+
+        /* ==================== 引用高亮标记 ==================== */
+        mark {
+            background: linear-gradient(120deg, rgba(102, 126, 234, 0.2) 0%, rgba(118, 75, 162, 0.15) 100%);
+            color: inherit;
+            padding: 2px 6px;
+            border-radius: 4px;
+            border-bottom: 2px solid rgba(102, 126, 234, 0.35);
+        }
+
+        /* ==================== 返回顶部按钮 ==================== */
+        .back-to-top {
+            position: fixed;
+            bottom: 70px;
+            right: 30px;
+            width: 48px;
+            height: 48px;
+            border: none;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            font-size: 20px;
+            line-height: 48px;
+            text-align: center;
+            cursor: pointer;
+            z-index: 100;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(20px);
+            transition: all 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        /* 返回顶部按钮可见状态 */
+        .back-to-top.show {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        /* 返回顶部按钮悬浮效果 */
+        .back-to-top:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.55);
+        }
+
+        /* 返回顶部按钮点击效果 */
+        .back-to-top:active {
+            transform: translateY(-2px);
+        }
+
+        /* ==================== 固定底部通栏页脚 ==================== */
+        .site-footer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            text-align: center;
+            font-size: 13px;
+            color: #555;
+            padding: 14px 20px;
+            background: rgba(255, 255, 255, 0.82);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-top: 1px solid rgba(226, 232, 240, 0.6);
+            z-index: 10;
+            letter-spacing: 0.5px;
+        }
+
+        /* ==================== 媒体查询：平板及以下设备适配 ==================== */
+        @media (max-width: 768px) {
+            body {
+                padding: 30px 16px 85px;
+                background-attachment: scroll;
+            }
+
+            .page-title {
+                font-size: 28px;
+                margin-bottom: 12px;
+                padding-bottom: 18px;
+            }
+
+            .note-card {
+                padding: 30px 25px 30px 32px;
+                border-radius: 16px;
+                border-left-width: 5px;
+            }
+
+            .note-text {
+                font-size: 15px;
+                line-height: 1.95;
+            }
+
+            .nav-back a {
+                font-size: 13px;
+                padding: 10px 22px;
+            }
+
+            /* 首字母装饰在平板上缩小 */
+            .note-text.first-para::first-letter {
+                font-size: 3em;
+                padding-right: 8px;
+            }
+
+            /* 返回顶部按钮在平板上调整位置 */
+            .back-to-top {
+                right: 20px;
+                bottom: 65px;
+                width: 44px;
+                height: 44px;
+                line-height: 44px;
+                font-size: 18px;
+            }
+
+            /* 右侧阅读进度条在平板上隐藏，仅保留顶部进度条 */
+            .reading-progress {
+                display: none;
+            }
+        }
+
+        /* ==================== 媒体查询：小屏手机适配 ==================== */
+        @media (max-width: 480px) {
+            body {
+                padding: 24px 12px 80px;
+            }
+
+            .page-title {
+                font-size: 24px;
+                margin-bottom: 10px;
+                padding-bottom: 16px;
+            }
+
+            .article-meta {
+                font-size: 12px;
+                margin-bottom: 30px;
+            }
+
+            .note-card {
+                padding: 22px 18px 22px 24px;
+                border-radius: 12px;
+            }
+
+            .note-text {
+                font-size: 14px;
+                line-height: 1.9;
+                text-indent: 1.8em;
+            }
+
+            .nav-back a {
+                padding: 9px 18px;
+                font-size: 12px;
+            }
+
+            /* 首字母装饰在手机上进一步缩小 */
+            .note-text.first-para::first-letter {
+                font-size: 2.6em;
+                padding-right: 6px;
+            }
+
+            /* 返回顶部按钮在手机上调整 */
+            .back-to-top {
+                right: 16px;
+                bottom: 60px;
+                width: 40px;
+                height: 40px;
+                line-height: 40px;
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 页面加载遮罩 -->
+    <div class="page-loader" id="pageLoader">
+        <div class="loader-spinner"></div>
+    </div>
+
+    <!-- 滚动进度条（顶部水平） -->
+    <div class="scroll-progress" id="scrollProgress"></div>
+
+    <!-- 阅读进度条（右侧垂直） -->
+    <div class="reading-progress" id="readingProgress"></div>
+
+    <!-- 返回顶部按钮 -->
+    <button class="back-to-top" id="backToTop" title="返回顶部">&#8593;</button>
+
+    <div class="content-wrapper">
+        <!-- 导航链接：回到作品集 -->
+        <nav class="nav-back" id="navBack">
+            <a href="首页%20.html">回到首页</a>
+        </nav>
+
+        <!-- 页面大标题 -->
+        <h1 class="page-title" id="pageTitle">我的思考笔记</h1>
+
+        <!-- 文章元信息 -->
+        <div class="article-meta" id="articleMeta">
+            <span>2026年6月</span>
+            <span class="meta-separator">&middot;</span>
+            <span>约3分钟</span>
+        </div>
+
+        <!-- 笔记内容卡片 -->
+        <div class="note-card reveal" id="noteCard">
+            <p class="note-text first-para">
+                <mark>我围绕两款不同定位的交互设计作品，展开了从用户需求到视觉落地的完整设计实践。</mark>首先，我会先明确目标用户与核心痛点，比如针对都市青年的使用焦虑和年轻潮流用户对趣味性的需求，以此确立"治愈简约"和"潮流创意"两种截然不同的设计方向。接着，我搭建扁平化的信息架构，梳理清晰的页面逻辑与操作动线，<mark>确保核心功能层级不超过三级，让用户能快速上手。</mark>在交互细节上，我会根据不同主题打造适配的体验：生活类APP侧重即时反馈、柔和转场与容错机制，降低使用压力；潮流小程序则以动态特效为亮点，用轻快的加载、转场和悬停动效增强氛围感与趣味性。最后，通过匹配主题的色彩体系与视觉规范，<mark>让静态界面与动态交互形成统一风格，兼顾实用性与设计质感，完整呈现了从需求分析到交互落地的全流程设计能力。</mark>
+            </p>
+        </div>
+    </div>
+
+    <!-- 固定底部通栏页脚 -->
+    <footer class="site-footer">
+        &copy; 2026 赵雨涵 · 视觉传达交互设计 | 山东文化艺术职业学院 · 作品集个人简介 | 保持创造，持续迭代
+    </footer>
+
+    <script>
+        /* ==================== 页面加载动画 ==================== */
+        window.addEventListener('load', function () {
+            /* 0.6秒后淡出加载遮罩 */
+            setTimeout(function () {
+                document.getElementById('pageLoader').classList.add('hidden');
+
+                /* 依次显示各元素 */
+                document.getElementById('navBack').classList.add('visible');
+                document.getElementById('pageTitle').classList.add('visible');
+                document.getElementById('articleMeta').classList.add('visible');
+            }, 600);
+        });
+
+        /* ==================== 滚动触发入场动画（IntersectionObserver） ==================== */
+        var revealElements = document.querySelectorAll('.reveal');
+
+        var revealObserver = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    revealObserver.unobserve(entry.target);
+                }
+            });
+        }, {
+            threshold: 0.15,
+            rootMargin: '0px 0px -50px 0px'
+        });
+
+        revealElements.forEach(function (el) {
+            revealObserver.observe(el);
+        });
+
+        /* ==================== 滚动进度条 & 阅读进度条 & 返回顶部按钮 ==================== */
+        var scrollProgressBar = document.getElementById('scrollProgress');
+        var readingProgressBar = document.getElementById('readingProgress');
+        var backToTopBtn = document.getElementById('backToTop');
+
+        window.addEventListener('scroll', function () {
+            var scrollTop = document.documentElement.scrollTop || document.body.scrollTop;
+            var scrollHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            var progress = scrollHeight > 0 ? (scrollTop / scrollHeight) * 100 : 0;
+
+            /* 更新顶部水平进度条 */
+            scrollProgressBar.style.width = progress + '%';
+
+            /* 更新右侧垂直阅读进度条 */
+            readingProgressBar.style.height = progress + '%';
+
+            /* 滚动超过一屏后显示返回顶部按钮 */
+            if (scrollTop > window.innerHeight) {
+                backToTopBtn.classList.add('show');
+            } else {
+                backToTopBtn.classList.remove('show');
+            }
+        });
+
+        /* ==================== 返回顶部按钮点击事件 ==================== */
+        backToTopBtn.addEventListener('click', function () {
+            /* 平滑滚动回顶部 */
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        });
+    </script>
+</body>
+</html>

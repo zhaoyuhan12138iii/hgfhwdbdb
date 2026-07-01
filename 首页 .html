@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>首页 | 赵雨涵 视觉传达交互设计作品集</title>
+
+    <!-- 引入全局共享样式 -->
+    <link rel="stylesheet" href="css/外部样式.css">
+
+    <!-- 引入 Google Fonts：Noto Serif SC -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&display=swap" rel="stylesheet">
+
+    <!-- 网站图标 -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎨</text></svg>">
+
+    <style>
+        /* ============================================
+           首页专属样式 —— 高级版本
+           包含：粒子背景、打字机效果、入场动画序列、
+           鼠标光晕、加载动画、照片光环、按钮光泽、社交图标
+           ============================================ */
+
+        /* ---------- 页面加载遮罩 ---------- */
+        .page-loader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            z-index: 99999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.6s ease, visibility 0.6s ease;
+        }
+
+        .page-loader.loaded {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        /* 加载遮罩中的品牌名 */
+        .page-loader-text {
+            font-family: "Noto Serif SC", serif;
+            font-size: 2.5rem;
+            font-weight: 900;
+            color: #fff;
+            letter-spacing: 8px;
+            animation: loaderPulse 1.2s ease-in-out infinite;
+        }
+
+        @keyframes loaderPulse {
+            0%, 100% { opacity: 0.6; transform: scale(0.98); }
+            50%      { opacity: 1; transform: scale(1); }
+        }
+
+        /* ---------- 背景与遮罩 ---------- */
+        body {
+            background-image: url("img/背景图片.jpg");
+            background-repeat: no-repeat;
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* 半透明遮罩层 —— 提升文字可读性 */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.35);
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* 内容层在遮罩之上 */
+        body > *:not(nav) {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* ---------- Canvas 粒子背景 ---------- */
+        #particleCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* 内容层在粒子之上 */
+        .hero {
+            z-index: 2;
+        }
+
+        /* ---------- 欢迎区域容器 ---------- */
+        .hero {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 80px 40px 140px;
+            text-align: center;
+        }
+
+        /* ---------- 个人照片（带旋转光环） ---------- */
+        .hero-photo-wrapper {
+            position: relative;
+            width: 240px;
+            height: 240px;
+            margin-bottom: 40px;
+            /* 初始状态：隐藏，等待动画触发 */
+            opacity: 0;
+            transform: translateY(40px) scale(0.8);
+        }
+
+        /* 旋转渐变光环 */
+        .hero-photo-halo {
+            position: absolute;
+            top: -8px;
+            left: -8px;
+            width: calc(100% + 16px);
+            height: calc(100% + 16px);
+            border-radius: 50%;
+            background: conic-gradient(
+                from 0deg,
+                #667eea,
+                #764ba2,
+                #f093fb,
+                #667eea
+            );
+            animation: rotateHalo 6s linear infinite;
+            z-index: 0;
+            /* 光环模糊柔化 */
+            filter: blur(4px);
+            opacity: 0.7;
+        }
+
+        /* 光环内部遮罩（让光环只显示外圈） */
+        .hero-photo-halo::after {
+            content: '';
+            position: absolute;
+            top: 6px;
+            left: 6px;
+            width: calc(100% - 12px);
+            height: calc(100% - 12px);
+            border-radius: 50%;
+            background: rgba(0, 0, 0, 0.35);
+        }
+
+        .hero-photo {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 5px solid rgba(255, 255, 255, 0.7);
+            box-shadow:
+                0 12px 40px rgba(0, 0, 0, 0.3),
+                0 0 0 8px rgba(102, 126, 234, 0.15);
+            position: relative;
+            z-index: 1;
+            /* 浮动动画在入场动画完成后启用 */
+        }
+
+        .hero-photo.animated {
+            animation: photoFloat 4s ease-in-out infinite;
+        }
+
+        .hero-photo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        /* 照片轻微浮动动画 */
+        @keyframes photoFloat {
+            0%, 100% { transform: translateY(0); }
+            50%      { transform: translateY(-12px); }
+        }
+
+        /* ---------- 大标题：渐变色文字 ---------- */
+        .hero-title {
+            font-family: "Noto Serif SC", serif;
+            font-size: 4.5rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 16px;
+            letter-spacing: 8px;
+            text-shadow: none;
+            filter: drop-shadow(0 2px 10px rgba(102, 126, 234, 0.3));
+            /* 初始状态：隐藏 */
+            opacity: 0;
+            transform: translateX(-60px);
+        }
+
+        /* ---------- 副标题（打字机效果） ---------- */
+        .hero-subtitle {
+            font-family: "Noto Serif SC", serif;
+            font-size: 1.35rem;
+            font-weight: 400;
+            color: rgba(255, 255, 255, 0.92);
+            letter-spacing: 5px;
+            margin-bottom: 30px;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+            min-height: 2em;
+            /* 初始状态：隐藏 */
+            opacity: 0;
+        }
+
+        /* 打字机闪烁光标 */
+        .typing-cursor {
+            display: inline-block;
+            width: 2px;
+            height: 1.2em;
+            background: rgba(255, 255, 255, 0.9);
+            margin-left: 4px;
+            vertical-align: text-bottom;
+            animation: cursorBlink 0.8s step-end infinite;
+        }
+
+        @keyframes cursorBlink {
+            0%, 100% { opacity: 1; }
+            50%      { opacity: 0; }
+        }
+
+        /* ---------- 装饰分隔线（从中心展开） ---------- */
+        .hero-divider {
+            width: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            border-radius: 3px;
+            margin: 0 auto 30px;
+            /* 初始状态：隐藏 */
+            opacity: 0;
+        }
+
+        /* ---------- 个人介绍文字 ---------- */
+        .hero-intro {
+            max-width: 620px;
+            font-size: 1.05rem;
+            color: rgba(255, 255, 255, 0.85);
+            line-height: 2.1;
+            margin-bottom: 45px;
+            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+            /* 初始状态：隐藏 */
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        /* ---------- "查看作品"按钮（弹入动画） ---------- */
+        .hero-cta .btn-primary {
+            font-size: 1.15rem;
+            padding: 18px 52px;
+            letter-spacing: 2px;
+            /* 初始状态：隐藏 */
+            opacity: 0;
+            transform: scale(0.5);
+        }
+
+        /* ---------- 社交图标区域 ---------- */
+        .hero-social {
+            margin-top: 40px;
+            /* 初始状态：隐藏 */
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        /* ---------- 移动端适配：平板 ---------- */
+        @media (max-width: 768px) {
+            .hero {
+                padding: 60px 24px 160px;
+            }
+
+            .hero-photo-wrapper {
+                width: 180px;
+                height: 180px;
+                margin-bottom: 30px;
+            }
+
+            .hero-title {
+                font-size: 2.8rem;
+                letter-spacing: 5px;
+            }
+
+            .hero-subtitle {
+                font-size: 1.1rem;
+                letter-spacing: 3px;
+            }
+
+            .hero-intro {
+                font-size: 0.98rem;
+                max-width: 90%;
+            }
+
+            .page-loader-text {
+                font-size: 1.8rem;
+            }
+        }
+
+        /* ---------- 移动端适配：手机 ---------- */
+        @media (max-width: 480px) {
+            .hero {
+                padding: 40px 16px 180px;
+            }
+
+            .hero-photo-wrapper {
+                width: 150px;
+                height: 150px;
+                margin-bottom: 24px;
+            }
+
+            .hero-title {
+                font-size: 2.2rem;
+                letter-spacing: 3px;
+            }
+
+            .hero-subtitle {
+                font-size: 0.95rem;
+                letter-spacing: 2px;
+                margin-bottom: 24px;
+            }
+
+            .hero-intro {
+                font-size: 0.92rem;
+                line-height: 1.9;
+                margin-bottom: 32px;
+            }
+
+            .hero-cta .btn-primary {
+                padding: 14px 40px;
+                font-size: 1rem;
+            }
+
+            .hero-divider {
+                height: 3px;
+            }
+
+            .page-loader-text {
+                font-size: 1.5rem;
+                letter-spacing: 4px;
+            }
+
+            .hero-social {
+                margin-top: 30px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ========== 页面加载遮罩 ========== -->
+    <div class="page-loader" id="pageLoader">
+        <span class="page-loader-text">赵雨涵</span>
+    </div>
+
+    <!-- ========== 滚动进度条 ========== -->
+    <div class="scroll-progress" id="scrollProgress"></div>
+
+    <!-- ========== 鼠标跟随光晕 ========== -->
+    <div class="cursor-glow" id="cursorGlow"></div>
+
+    <!-- ========== Canvas 粒子背景 ========== -->
+    <canvas id="particleCanvas"></canvas>
+
+    <!-- ========== 右侧垂直导航（移动端自动变为底部水平导航） ========== -->
+    <nav>
+        <ul class="nav-vertical">
+            <li><a href="关于我.html">关于我</a></li>
+            <li><a href="精选作品.html">精选作品</a></li>
+            <li><a href="思考笔记.html">思考笔记</a></li>
+            <li><a href="联系我.html">联系我</a></li>
+        </ul>
+    </nav>
+
+    <!-- ========== 欢迎区域 ========== -->
+    <main class="hero">
+
+        <!-- 个人照片（带旋转光环） -->
+        <div class="hero-photo-wrapper" id="heroPhotoWrapper">
+            <div class="hero-photo-halo"></div>
+            <div class="hero-photo" id="heroPhoto">
+                <img src="img/3.jpg" alt="赵雨涵个人照片" loading="eager">
+            </div>
+        </div>
+
+        <!-- 大标题：渐变色文字 -->
+        <h1 class="hero-title" id="heroTitle">赵雨涵</h1>
+
+        <!-- 副标题（打字机效果） -->
+        <p class="hero-subtitle" id="heroSubtitle">
+            <span id="typingText"></span><span class="typing-cursor" id="typingCursor"></span>
+        </p>
+
+        <!-- 装饰分隔线 -->
+        <div class="hero-divider" id="heroDivider"></div>
+
+        <!-- 个人介绍 -->
+        <p class="hero-intro" id="heroIntro">
+            你好，我是赵雨涵，来自山东文化艺术职业学院。<br>
+            热爱视觉传达与交互设计，善于用设计语言传递情感与故事。<br>
+            这里是我的作品集，记录着每一次创作与思考的旅程。
+        </p>
+
+        <!-- 查看作品按钮 -->
+        <div class="hero-cta">
+            <a href="精选作品.html" class="btn btn-primary" id="heroBtn">查看作品</a>
+        </div>
+
+        <!-- 社交图标区域 -->
+        <div class="hero-social" id="heroSocial">
+            <div class="social-icons">
+                <!-- 邮箱图标 -->
+                <a href="mailto:zhaoyuhan@example.com" title="发送邮件">
+                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/>
+                    </svg>
+                </a>
+                <!-- 微信图标 -->
+                <a href="javascript:void(0)" title="微信">
+                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M8.691 2.188C3.891 2.188 0 5.476 0 9.53c0 2.212 1.17 4.203 3.002 5.55a.59.59 0 0 1 .213.665l-.39 1.48c-.019.07-.048.141-.048.213 0 .163.13.295.29.295a.326.326 0 0 0 .167-.054l1.903-1.114a.864.864 0 0 1 .717-.098 10.16 10.16 0 0 0 2.837.403c.276 0 .543-.027.811-.05-.857-2.578.157-4.972 1.932-6.446 1.703-1.415 3.882-1.98 5.853-1.838-.576-3.583-4.196-6.348-8.596-6.348zM5.785 5.991c.642 0 1.162.529 1.162 1.18a1.17 1.17 0 0 1-1.162 1.178A1.17 1.17 0 0 1 4.623 7.17c0-.651.52-1.18 1.162-1.18zm5.813 0c.642 0 1.162.529 1.162 1.18a1.17 1.17 0 0 1-1.162 1.178 1.17 1.17 0 0 1-1.162-1.178c0-.651.52-1.18 1.162-1.18zm3.97 3.258c-3.797 0-6.876 2.693-6.876 6.02 0 3.326 3.08 6.02 6.876 6.02.726 0 1.424-.108 2.08-.3a.72.72 0 0 1 .596.082l1.58.925a.272.272 0 0 0 .14.047c.133 0 .24-.11.24-.245 0-.06-.024-.12-.04-.178l-.325-1.233a.49.49 0 0 1 .177-.554C21.795 19.312 22.8 17.557 22.8 15.27c0-3.327-3.08-6.02-6.876-6.02h-.357zm-2.347 3.28c.535 0 .969.44.969.982a.976.976 0 0 1-.969.983.976.976 0 0 1-.969-.983c0-.542.434-.983.97-.983zm4.694 0c.535 0 .969.44.969.982a.976.976 0 0 1-.969.983.976.976 0 0 1-.969-.983c0-.542.434-.983.97-.983z"/>
+                    </svg>
+                </a>
+                <!-- QQ 图标 -->
+                <a href="javascript:void(0)" title="QQ">
+                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 13.2c-.18.54-.72.96-1.38 1.2.12.36.18.72.12 1.08-.12.72-.84 1.08-1.56 1.08-.36 0-.72-.06-1.02-.18-.3.12-.66.18-1.02.18-.72 0-1.44-.36-1.56-1.08-.06-.36 0-.72.12-1.08-.66-.24-1.2-.66-1.38-1.2-.12-.36-.06-.72.12-.96.24-.36.72-.48 1.2-.42.12-.12.3-.24.48-.3-.12-.36-.18-.78-.18-1.2 0-1.92 1.56-3.48 3.48-3.48s3.48 1.56 3.48 3.48c0 .42-.06.84-.18 1.2.18.06.36.18.48.3.48-.06.96.06 1.2.42.18.24.24.6.12.96z"/>
+                    </svg>
+                </a>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- ========== 页脚 ========== -->
+    <footer class="site-footer">
+        &copy; 2026 赵雨涵 · 视觉传达交互设计 | 山东文化艺术职业学院 · 作品集个人简介 | 保持创造，持续迭代
+    </footer>
+
+    <!-- ========== JavaScript ========== -->
+    <script>
+    (function() {
+        'use strict';
+
+        /* ============================================
+           1. 页面加载遮罩 —— 0.8秒后淡出
+           ============================================ */
+        var loader = document.getElementById('pageLoader');
+        window.addEventListener('load', function() {
+            setTimeout(function() {
+                loader.classList.add('loaded');
+                /* 遮罩消失后启动入场动画序列 */
+                setTimeout(startEntranceAnimation, 300);
+            }, 800);
+        });
+
+        /* ============================================
+           2. 入场动画序列
+           照片淡入缩放 → 标题左滑入 → 副标题打字机
+           → 分隔线展开 → 介绍文字淡入 → 按钮弹入 → 社交图标淡入
+           ============================================ */
+        function startEntranceAnimation() {
+            /* 步骤1：照片淡入 + 缩放（0.8秒） */
+            var photoWrapper = document.getElementById('heroPhotoWrapper');
+            var heroPhoto = document.getElementById('heroPhoto');
+            animateElement(photoWrapper, 'opacity', '1', 'transform', 'translateY(0) scale(1)', 800);
+
+            /* 步骤2：标题从左滑入（延迟0.6秒） */
+            var title = document.getElementById('heroTitle');
+            setTimeout(function() {
+                animateElement(title, 'opacity', '1', 'transform', 'translateX(0)', 700);
+            }, 600);
+
+            /* 步骤3：副标题打字机效果（延迟1.2秒） */
+            var subtitle = document.getElementById('heroSubtitle');
+            setTimeout(function() {
+                subtitle.style.opacity = '1';
+                startTypingEffect();
+            }, 1200);
+
+            /* 步骤4：分隔线从中心展开（打字完成后） */
+            var divider = document.getElementById('heroDivider');
+
+            /* 步骤5：介绍文字淡入 */
+            var intro = document.getElementById('heroIntro');
+
+            /* 步骤6：按钮弹入 */
+            var btn = document.getElementById('heroBtn');
+
+            /* 步骤7：社交图标淡入 */
+            var social = document.getElementById('heroSocial');
+
+            /* 照片浮动动画在入场完成后启用 */
+            setTimeout(function() {
+                heroPhoto.classList.add('animated');
+            }, 800);
+        }
+
+        /* 通用元素动画函数 */
+        function animateElement(el, prop1, val1, prop2, val2, duration) {
+            el.style.transition = 'all ' + duration + 'ms cubic-bezier(0.25, 0.46, 0.45, 0.94)';
+            el.style[prop1] = val1;
+            el.style[prop2] = val2;
+        }
+
+        /* ============================================
+           3. 打字机效果
+           ============================================ */
+        var typingTexts = ['视觉传达交互设计作品集', '用设计传递情感与故事', '保持创造，持续迭代'];
+        var currentTextIndex = 0;
+        var currentCharIndex = 0;
+        var isDeleting = false;
+        var typingSpeed = 150; /* 每个字符的打字速度（毫秒） */
+        var deleteSpeed = 80;  /* 删除速度 */
+        var pauseAfterType = 2000; /* 打完后暂停 */
+        var pauseAfterDelete = 500; /* 删除完后暂停 */
+        var typingElement = document.getElementById('typingText');
+        var typingCursor = document.getElementById('typingCursor');
+        var divider = document.getElementById('heroDivider');
+        var intro = document.getElementById('heroIntro');
+        var btn = document.getElementById('heroBtn');
+        var social = document.getElementById('heroSocial');
+        var hasTriggeredPostTyping = false;
+
+        function startTypingEffect() {
+            typeNextChar();
+        }
+
+        function typeNextChar() {
+            var currentText = typingTexts[currentTextIndex];
+
+            if (!isDeleting) {
+                /* 正在打字 */
+                currentCharIndex++;
+                typingElement.textContent = currentText.substring(0, currentCharIndex);
+
+                if (currentCharIndex === currentText.length) {
+                    /* 第一轮打字完成后触发后续动画 */
+                    if (!hasTriggeredPostTyping) {
+                        hasTriggeredPostTyping = true;
+                        triggerPostTypingAnimations();
+                    }
+                    /* 暂停后开始删除 */
+                    setTimeout(function() {
+                        isDeleting = true;
+                        typeNextChar();
+                    }, pauseAfterType);
+                    return;
+                }
+                setTimeout(typeNextChar, typingSpeed);
+            } else {
+                /* 正在删除 */
+                currentCharIndex--;
+                typingElement.textContent = currentText.substring(0, currentCharIndex);
+
+                if (currentCharIndex === 0) {
+                    isDeleting = false;
+                    currentTextIndex = (currentTextIndex + 1) % typingTexts.length;
+                    setTimeout(typeNextChar, pauseAfterDelete);
+                    return;
+                }
+                setTimeout(typeNextChar, deleteSpeed);
+            }
+        }
+
+        /* 打字完成后的后续动画 */
+        function triggerPostTypingAnimations() {
+            /* 分隔线从中心展开 */
+            setTimeout(function() {
+                divider.style.transition = 'all 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94)';
+                divider.style.width = '70px';
+                divider.style.opacity = '1';
+            }, 200);
+
+            /* 介绍文字淡入 */
+            setTimeout(function() {
+                animateElement(intro, 'opacity', '1', 'transform', 'translateY(0)', 700);
+            }, 500);
+
+            /* 按钮弹入 */
+            setTimeout(function() {
+                btn.style.transition = 'all 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55)';
+                btn.style.opacity = '1';
+                btn.style.transform = 'scale(1)';
+            }, 800);
+
+            /* 社交图标淡入 */
+            setTimeout(function() {
+                animateElement(social, 'opacity', '1', 'transform', 'translateY(0)', 600);
+            }, 1000);
+        }
+
+        /* ============================================
+           4. 滚动进度条
+           ============================================ */
+        var scrollProgressBar = document.getElementById('scrollProgress');
+        window.addEventListener('scroll', function() {
+            var scrollTop = document.documentElement.scrollTop || document.body.scrollTop;
+            var scrollHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            var progress = (scrollTop / scrollHeight) * 100;
+            scrollProgressBar.style.width = progress + '%';
+        });
+
+        /* ============================================
+           5. 鼠标跟随光晕
+           ============================================ */
+        var cursorGlow = document.getElementById('cursorGlow');
+        var mouseX = 0, mouseY = 0;
+        var glowX = 0, glowY = 0;
+        var isMouseInside = false;
+
+        document.addEventListener('mousemove', function(e) {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+            if (!isMouseInside) {
+                isMouseInside = true;
+                cursorGlow.classList.add('active');
+            }
+        });
+
+        document.addEventListener('mouseleave', function() {
+            isMouseInside = false;
+            cursorGlow.classList.remove('active');
+        });
+
+        /* 使用 requestAnimationFrame 实现平滑跟随 */
+        function updateGlowPosition() {
+            /* 缓动跟随，不是直接定位 */
+            glowX += (mouseX - glowX) * 0.15;
+            glowY += (mouseY - glowY) * 0.15;
+            cursorGlow.style.left = glowX + 'px';
+            cursorGlow.style.top = glowY + 'px';
+            requestAnimationFrame(updateGlowPosition);
+        }
+        updateGlowPosition();
+
+        /* ============================================
+           6. Canvas 粒子动画背景
+           ============================================ */
+        var canvas = document.getElementById('particleCanvas');
+        var ctx = canvas.getContext('2d');
+        var particles = [];
+        var particleCount = 30;
+        var canvasMouseX = 0, canvasMouseY = 0;
+
+        /* 设置 Canvas 尺寸 */
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        /* 记录鼠标位置（用于粒子排斥效果） */
+        document.addEventListener('mousemove', function(e) {
+            canvasMouseX = e.clientX;
+            canvasMouseY = e.clientY;
+        });
+
+        /* 粒子颜色池（紫蓝色系） */
+        var particleColors = [
+            'rgba(102, 126, 234, 0.4)',
+            'rgba(118, 75, 162, 0.4)',
+            'rgba(240, 147, 251, 0.3)',
+            'rgba(102, 126, 234, 0.25)',
+            'rgba(118, 75, 162, 0.25)',
+            'rgba(160, 120, 240, 0.35)'
+        ];
+
+        /* 创建粒子 */
+        function createParticle() {
+            return {
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                radius: Math.random() * 5 + 3, /* 3-8px 随机大小 */
+                color: particleColors[Math.floor(Math.random() * particleColors.length)],
+                vx: (Math.random() - 0.5) * 0.5, /* 水平速度 */
+                vy: (Math.random() - 0.5) * 0.5, /* 垂直速度 */
+                baseVx: 0,
+                baseVy: 0
+            };
+        }
+
+        /* 初始化粒子 */
+        for (var i = 0; i < particleCount; i++) {
+            var p = createParticle();
+            p.baseVx = p.vx;
+            p.baseVy = p.vy;
+            particles.push(p);
+        }
+
+        /* 绘制与更新粒子 */
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            for (var i = 0; i < particles.length; i++) {
+                var p = particles[i];
+
+                /* 计算粒子与鼠标的距离 */
+                var dx = p.x - canvasMouseX;
+                var dy = p.y - canvasMouseY;
+                var dist = Math.sqrt(dx * dx + dy * dy);
+                var repelRadius = 120; /* 排斥半径 */
+
+                /* 鼠标靠近时轻微排斥 */
+                if (dist < repelRadius && dist > 0) {
+                    var force = (repelRadius - dist) / repelRadius * 0.8;
+                    p.vx += (dx / dist) * force;
+                    p.vy += (dy / dist) * force;
+                } else {
+                    /* 缓慢恢复原始速度 */
+                    p.vx += (p.baseVx - p.vx) * 0.02;
+                    p.vy += (p.baseVy - p.vy) * 0.02;
+                }
+
+                /* 速度衰减 */
+                p.vx *= 0.98;
+                p.vy *= 0.98;
+
+                /* 更新位置 */
+                p.x += p.vx;
+                p.y += p.vy;
+
+                /* 边界回弹（柔和） */
+                if (p.x < -20) p.x = canvas.width + 20;
+                if (p.x > canvas.width + 20) p.x = -20;
+                if (p.y < -20) p.y = canvas.height + 20;
+                if (p.y > canvas.height + 20) p.y = -20;
+
+                /* 绘制粒子（带光晕效果） */
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                ctx.fillStyle = p.color;
+                ctx.fill();
+
+                /* 外层柔和光晕 */
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.radius * 2.5, 0, Math.PI * 2);
+                var gradient = ctx.createRadialGradient(p.x, p.y, p.radius * 0.5, p.x, p.y, p.radius * 2.5);
+                gradient.addColorStop(0, p.color);
+                gradient.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                ctx.fillStyle = gradient;
+                ctx.fill();
+            }
+
+            requestAnimationFrame(animateParticles);
+        }
+        animateParticles();
+
+        /* ============================================
+           7. Intersection Observer —— 滚动触发动画
+           ============================================ */
+        var revealElements = document.querySelectorAll('.reveal, .reveal-left, .reveal-right, .reveal-scale');
+        if ('IntersectionObserver' in window) {
+            var observer = new IntersectionObserver(function(entries) {
+                entries.forEach(function(entry) {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('revealActive');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, {
+                threshold: 0.15,
+                rootMargin: '0px 0px -50px 0px'
+            });
+            revealElements.forEach(function(el) {
+                observer.observe(el);
+            });
+        } else {
+            /* 降级处理：直接显示 */
+            revealElements.forEach(function(el) {
+                el.classList.add('revealActive');
+            });
+        }
+
+    })();
+    </script>
+
+</body>
+</html>
